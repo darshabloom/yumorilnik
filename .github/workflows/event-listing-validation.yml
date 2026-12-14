@@ -1,0 +1,25 @@
+name: Event listing validation
+on:
+  push:
+    branches: [fix/live-event-listing-freshness]
+  pull_request:
+    branches: [feature/stripe-sandbox-checkout-20261028]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: static-validation-placeholder
+      NEXT_PUBLIC_REAL_BOOKINGS_ENABLED: "false"
+      BOOKING_EMAILS_ENABLED: "false"
+      STRIPE_TEST_CHECKOUT_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - run: node --experimental-strip-types --test tests/eventListingDate.test.ts
+      - run: npm run build
