@@ -41,18 +41,18 @@ export default function SiteHeader() {
   return (
     <header className="relative z-30 bg-[#f5a047] text-black">
       <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 py-4 md:px-8">
-        <Link href="/" className="text-3xl font-black tracking-tight text-pink-600 sm:text-4xl" onClick={() => setOpen(false)}>
+        <Link prefetch={false} href="/" className="text-3xl font-black tracking-tight text-pink-600 sm:text-4xl" onClick={() => setOpen(false)}>
           Юморильник
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex">
           {links.map(({ href, label }) => (
-            <Link key={href} href={href} className="font-semibold hover:underline focus-visible:underline">
+            <Link key={href} prefetch={href === "/" || href === "/events" ? false : undefined} href={href} className="font-semibold hover:underline focus-visible:underline">
               {label}
             </Link>
           ))}
           <Link href={signedIn?"/account":"/login"} className="rounded-lg border border-black px-4 py-2 font-bold hover:bg-black hover:text-[#f5a047]">{signedIn?t.account:t.signIn}</Link>
-          <Link href="/events" className="border-2 border-black px-4 py-2 font-bold transition-colors hover:bg-black hover:text-[#f5a047]">
+          <Link prefetch={false} href="/events" className="border-2 border-black px-4 py-2 font-bold transition-colors hover:bg-black hover:text-[#f5a047]">
             {t.tickets}
           </Link>
         </nav>
@@ -90,12 +90,12 @@ export default function SiteHeader() {
         className={`${open ? "flex" : "hidden"} flex-col gap-1 border-t border-black/20 px-5 pb-5 pt-3 lg:hidden`}
       >
         {links.map(({ href, label }) => (
-          <Link key={href} href={href} onClick={() => setOpen(false)} className="rounded px-3 py-3 text-lg font-semibold hover:bg-black/10">
+          <Link key={href} prefetch={href === "/" || href === "/events" ? false : undefined} href={href} onClick={() => setOpen(false)} className="rounded px-3 py-3 text-lg font-semibold hover:bg-black/10">
             {label}
           </Link>
         ))}
         <Link href={signedIn?"/account":"/login"} onClick={() => setOpen(false)} className="rounded px-3 py-3 text-lg font-semibold hover:bg-black/10">{signedIn?t.account:t.signIn}</Link>
-        <Link href="/events" onClick={() => setOpen(false)} className="mt-2 bg-black px-4 py-3 text-center font-bold text-[#f5a047]">
+        <Link prefetch={false} href="/events" onClick={() => setOpen(false)} className="mt-2 bg-black px-4 py-3 text-center font-bold text-[#f5a047]">
           {t.tickets}
         </Link>
       </nav>
