@@ -2,7 +2,7 @@ import LocalizedText from "@/components/LocalizedText";
 import Image from "next/image";
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabaseServer";
-import { aucklandEventDate } from "@/lib/aucklandEventDate";
+import { aucklandEventDate, formatNzEventDate } from "@/lib/aucklandEventDate";
 
 // Event publication and date changes must be reflected on every request.
 export const dynamic = "force-dynamic";
@@ -46,7 +46,7 @@ export default async function HomePage() {
         {events?.length?<div className="grid gap-6 md:grid-cols-3">
           {events.map(event=><Link prefetch={false} key={event.id} href={event.event_type==="external"&&event.external_url?event.external_url:"/events/"+event.slug} target={event.event_type==="external"?"_blank":undefined} rel={event.event_type==="external"?"noopener noreferrer":undefined} className="overflow-hidden rounded-xl border border-black/15 bg-white transition-shadow hover:shadow-lg">
             {event.image_url?<img src={event.image_url} alt="" className="aspect-[16/10] w-full object-cover"/>:<div className="flex aspect-[16/10] items-center justify-center bg-[#f5a047]/30">Юморильник</div>}
-            <div className="space-y-2 p-5"><p className="text-sm font-semibold">{event.event_date} · {event.event_time.slice(0,5)}</p><h3 className="text-2xl font-black"><LocalizedText ru={event.title} en={event.title_en||event.title}/></h3><p>{event.location}</p><p className="pt-2 font-bold underline">{event.event_type==="external"?"External tickets ↗":<LocalizedText ru="Подробнее →" en="Details →"/>}</p></div>
+            <div className="space-y-2 p-5"><p className="text-sm font-semibold">{formatNzEventDate(event.event_date)} · {event.event_time.slice(0,5)}</p><h3 className="text-2xl font-black"><LocalizedText ru={event.title} en={event.title_en||event.title}/></h3><p>{event.location}</p><p className="pt-2 font-bold underline">{event.event_type==="external"?"External tickets ↗":<LocalizedText ru="Подробнее →" en="Details →"/>}</p></div>
           </Link>)}
         </div>:<p className="rounded-xl border border-black/15 bg-white p-6"><LocalizedText ru="Следите за афишей — новые мероприятия скоро появятся!" en="Keep an eye on our events — more coming soon!"/></p>}
       </section>

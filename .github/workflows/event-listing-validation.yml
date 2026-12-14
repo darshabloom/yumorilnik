@@ -1,7 +1,7 @@
 name: Event listing validation
 on:
   push:
-    branches: [fix/live-event-listing-freshness]
+    branches: [fix/live-event-listing-freshness, fix/nz-event-date-display]
   pull_request:
     branches: [feature/stripe-sandbox-checkout-20261028]
 permissions:
