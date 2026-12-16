@@ -14,11 +14,13 @@ export async function POST(req:NextRequest){
  if(!body||body.p_event_id!==NYE_EVENT_ID||typeof body.p_client_request_id!=="string"||!uuid.test(body.p_client_request_id)||
   String(body.p_promo_code??"").trim().toUpperCase()!=="FRIENDNY27"||
   body.p_expected_amount_cents!==0||!Array.isArray(body.p_tickets)||!Array.isArray(body.p_guests)||!Array.isArray(body.p_selections)||
-  body.p_tickets.length!==1||body.p_guests.length!==1||body.p_selections.length!==1)
-  return reply({error:"One adult seat and a valid complimentary code are required"},400);
- const guest=body.p_guests[0] as Record<string,unknown>;
- if(!guest||typeof guest.email!=="string"||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.email))
-  return reply({error:"A valid adult email is required"},400);
+  body.p_tickets.length!==1||body.p_guests.length<1||body.p_guests.length>3||
+  body.p_selections.length!==body.p_guests.length||body.p_tickets[0]?.quantity!==body.p_guests.length)
+  return reply({error:"Choose one to three adult seats and enter a valid complimentary code"},400);
+ for(const guest of body.p_guests){
+  if(!guest||typeof guest.email!=="string"||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.email))
+   return reply({error:"A valid email is required for each adult"},400);
+ }
  try{
   const {db}=liveServices();
   const token=randomBytes(32).toString("hex");

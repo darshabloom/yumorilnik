@@ -49,14 +49,14 @@ export async function POST(req:NextRequest){
   const {data:reservations,error:re}=await db.from("booking_discount_reservations").select("discount_type,amount_cents").eq("event_id",NYE_EVENT_ID).in("state",["reserved","committed"]);
   if(re)return respond({error:"Discount availability cannot be checked."},503);
   if(code==="FRIENDNY27"){
-   if(body.seat_keys.length!==1)return respond({error:"This invitation is for one adult seat only."},422);
+   if(body.seat_keys.length>3)return respond({error:"This invitation covers up to three adult seats."},422);
    if(p.discount_type!=="percentage"||p.percent_off!==100||p.max_uses!==1||
        p.times_used!==0)return respond({error:"Invitation is unavailable"},422);
    const {data:restricted,error:restrictedError}=await db.from("restricted_seating_tables")
     .select("table_id").eq("event_id",NYE_EVENT_ID).in("table_id",ids);
    if(restrictedError||restricted?.length)return respond({error:"Choose an unrestricted seat for this invitation."},422);
    return respond({valid:true,code,discount_cents:subtotal,original_cents:subtotal,payable_cents:0,
-    seat_keys:(body.seat_keys as string[]).join("|"),message:"Complimentary seat. No payment required."});
+    seat_keys:(body.seat_keys as string[]).join("|"),message:"Complimentary booking. No payment required."});
   }
   if(!budget||!assignment)return respond({error:"Promotion configuration unavailable"},503);
   const used=(reservations??[]).reduce((n,r)=>n+r.amount_cents,0);
