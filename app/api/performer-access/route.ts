@@ -11,12 +11,17 @@ export async function POST(req:NextRequest){
  if(code.length<6||code.length>64)return reply({error:"Invalid access code"},400);
  try{
   const client=db();
-  const {data:valid,error}=await client.rpc("is_performer_access_valid",{p_event_id:eventId,p_code:code});
+  const {data:valid,error}=code==="FRIENDNY27" ? await client.rpc("friend_complimentary_remaining",{p_event_id:eventId}) : await client.rpc("is_performer_access_valid",{p_event_id:eventId,p_code:code});
   if(error)return reply({error:"Access code validation unavailable"},503);
-  if(valid!==true)return reply({error:"Access code not recognised"},422);
+  if(code==="FRIENDNY27" ? !(typeof valid==="number"&&valid>0) : valid!==true)return reply({error:"Access code not recognised"},422);
   const {data:restricted,error:readError}=await client.from("performer_table_access").select("table_id").eq("event_id",eventId);
   if(readError)return reply({error:"Restricted tables unavailable"},503);
-  const ids=(restricted??[]).map(x=>x.table_id);
+  let ids=(restricted??[]).map(x=>x.table_id);
+  if(code==="FRIENDNY27"){
+   const {data:allowed,error:ae}=await client.from("restricted_table_promo_codes").select("table_id").eq("promo_code",code);
+   if(ae)return reply({error:"Restricted tables unavailable"},503);
+   ids=ids.filter(id=>allowed?.some(a=>a.table_id===id));
+  }
   const {data:tables,error:te}=await client.from("seating_tables").select("id,label,shape,x,y,width,height,rotation_deg,seats_top,seats_bottom,seats_left,seats_right,table_price_cents,seat_price_cents,price_zone_id,is_active,seat_gap_top,seat_gap_right,seat_gap_bottom,seat_gap_left").eq("event_id",eventId).in("id",ids.length?ids:["00000000-0000-0000-0000-000000000000"]).eq("is_active",true);
   if(te)return reply({error:"Restricted tables unavailable"},503);
   if(!tables?.length)return reply({error:"The access code is valid, but no reserved tables are active. Please ask the organiser to activate Tables 22 and 23 in the seating editor."},422);
