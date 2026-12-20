@@ -31,6 +31,7 @@ export default function BookingExperience({event,tickets,venue:initialVenue,priv
    const result=await response.json();
    if(!response.ok||result.valid!==true)throw Error(result.error||"Access denied");
    setVenue(old=>old?{...old,tables:[...old.tables.filter(t=>!result.tables.some((u:PublicTable)=>u.id===t.id)),...result.tables]}:old);
+   if(performerInput.trim().toUpperCase()==="FRIENDNY27"){setPromoInput("FRIENDNY27");setPromoCode("");setPromoResult(null);setPromoFeedback("");}
    setPerformerCode(performerInput.trim().toUpperCase());setPerformerUnlocked(result.tables.map((t:PublicTable)=>t.id));
   }catch(err){setPerformerError(err instanceof Error?err.message:"Access unavailable")}
   finally{setPerformerBusy(false)}
