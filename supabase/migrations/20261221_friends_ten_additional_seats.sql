@@ -92,7 +92,7 @@ begin
  if not found then raise exception 'Invitation already redeemed' using errcode='23505';end if;
  return jsonb_build_object('state','confirmed','booking_id',v_booking.id,'reference',v_booking.booking_reference,'amount_cents',0);
 end;
-$function$
+$function$;
 
 DO $$ BEGIN
  IF NOT EXISTS (SELECT 1 FROM public.booking_promotions WHERE code='FRIENDNY27' AND enabled AND percent_off=100 AND max_uses=1 AND times_used=1) THEN RAISE EXCEPTION 'Unexpected invitation state'; END IF;
