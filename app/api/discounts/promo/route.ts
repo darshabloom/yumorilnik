@@ -60,7 +60,7 @@ export async function POST(req:NextRequest){
    if(restrictedError||allowedError||restricted?.some(r=>!allowed?.some(a=>a.table_id===r.table_id)))
     return respond({error:"Choose an eligible seat for this invitation."},422);
    return respond({valid:true,code,discount_cents:subtotal,original_cents:subtotal,payable_cents:0,
-    seat_keys:(body.seat_keys as string[]).join("|"),message:"Complimentary booking. No payment required."});
+    seat_keys:(body.seat_keys as string[]).join("|"),message:"Adult seats are complimentary. Childcare is charged separately."});
   }
   if(!budget||!assignment)return respond({error:"Promotion configuration unavailable"},503);
   const used=(reservations??[]).reduce((n,r)=>n+r.amount_cents,0);
