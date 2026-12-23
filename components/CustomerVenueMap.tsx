@@ -26,7 +26,7 @@ function seatPositions(table:PublicTable):Seat[]{
  }
  return output;
 }
-export default function CustomerVenueMap({tables,features,stage,mode="whole_table",selectedKeys=[],unavailableKeys=[],onToggle,zones=[],showEarlyBirdGuide=false}:{showEarlyBirdGuide?:boolean;zones?:PriceZone[];tables:PublicTable[];features:VenueFeature[];stage:PublicStage|null;mode?:Mode;selectedKeys?:string[];unavailableKeys?:string[];onToggle?:(key:string)=>void}){
+export default function CustomerVenueMap({tables,features,stage,mode="whole_table",selectedKeys=[],unavailableKeys=[],onToggle,zones=[],complimentary=false,showEarlyBirdGuide=false}:{complimentary?:boolean;showEarlyBirdGuide?:boolean;zones?:PriceZone[];tables:PublicTable[];features:VenueFeature[];stage:PublicStage|null;mode?:Mode;selectedKeys?:string[];unavailableKeys?:string[];onToggle?:(key:string)=>void}){
  const en=useSiteLanguage()==="en";
  const [zoneDiscounts,setZoneDiscounts]=useState<Record<string,number>>({});
  useEffect(()=>{
@@ -152,7 +152,7 @@ export default function CustomerVenueMap({tables,features,stage,mode="whole_tabl
   const p=getGesture(),rect=e.currentTarget.getBoundingClientRect();if(!p)return;
   gesture.current={x:view.x,y:view.y,w:view.w,h:view.h,cx:(p.cx-rect.left)/rect.width,cy:(p.cy-rect.top)/rect.height,distance:p.distance};
  }
- const money=(cents:number)=>new Intl.NumberFormat("en-NZ",{style:"currency",currency:"NZD"}).format(cents/100);
+ const money=(cents:number)=>new Intl.NumberFormat("en-NZ",{style:"currency",currency:"NZD"}).format(complimentary?0:cents/100);
  const tablesNeedPriceSync=tables.some(t=>t.is_active&&mode==="individual_seats"&&t.seat_price_cents===null&&!!zoneForTable(t,zones));
  return <div className="space-y-3">
    <div className="flex flex-wrap items-center justify-between gap-2">
