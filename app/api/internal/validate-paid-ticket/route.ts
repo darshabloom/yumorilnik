@@ -2,6 +2,7 @@ import {timingSafeEqual} from "node:crypto";
 import {NextRequest,NextResponse} from "next/server";
 import {createClient} from "@supabase/supabase-js";
 import {NYE_EVENT_ID} from "@/lib/stripeLiveCheckout";
+import {isYumorilnikTicketReference,isCompactTicketReference,ticketAttemptKeys,ticketEligibility} from "@/lib/crossSiteTicketVerification";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const result=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{"Cache-Control":"no-store"}});
@@ -27,7 +28,7 @@ export async function POST(req:NextRequest){
   return result({valid:false});
  const ref=reference.trim().toUpperCase().replace(/\s+/g,"");
  const contact=email.trim().toLowerCase();
- if(!(/^(YMR-[A-Z0-9-]{5,80}|NY27-[A-Z]{2}[0-9]{2})$/.test(ref))||contact.length>254||
+ if(!isYumorilnikTicketReference(ref)||contact.length>254||
   !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact))
   return result({valid:false});
  const url=process.env.SUPABASE_URL??process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -35,6 +36,13 @@ export async function POST(req:NextRequest){
  if(!url||new URL(url).hostname!=="vzzabkviwyarrdkevqco.supabase.co"||!secret)
   return result({error:"Ticket verification unavailable"},503);
  const db=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
+ // Compact references are predictable. Count both email and reference independently
+ // in the authoritative database, before any lookup. A missing/erroring limiter fails closed.
+ if(isCompactTicketReference(ref)){
+  const {data:allowed,error:limitError}=await db.rpc("consume_cross_site_ticket_attempt",ticketAttemptKeys(key,eventId,ref,contact));
+  if(limitError||typeof allowed!=="boolean")return result({error:"Verification temporarily unavailable"},503);
+  if(!allowed)return result({error:"Too many verification attempts. Please try again later."},429);
+ }
  const {data:booking,error}=await db.from("bookings")
   .select("id,status,event_id").eq("event_id",eventId)
   .eq("booking_reference",ref).maybeSingle();
@@ -49,15 +57,8 @@ export async function POST(req:NextRequest){
    .eq("booking_id",booking.id)
  ]);
  if(payError||guestError)return result({error:"Verification temporarily unavailable"},503);
- const paidLive=paid?.state==="paid"&&
-   paid.stripe_session_id?.startsWith("cs_live_")&&
-   paid.stripe_payment_intent_id?.startsWith("pi_");
  const {data:gift,error:giftError}=await db.from("complimentary_bookings")
   .select("booking_id,revoked_at").eq("booking_id",booking.id).maybeSingle();
  if(giftError)return result({error:"Verification temporarily unavailable"},503);
- const validGift=!!gift&&!gift.revoked_at;
- const matchingAdult=(guests??[]).some(g=>
-   g.category==="adult"&&!g.is_child_with_adult_seat&&
-   typeof g.email==="string"&&g.email.trim().toLowerCase()===contact);
- return result({valid:(!!paidLive||validGift)&&matchingAdult});
+ return result({valid:ticketEligibility(booking.status,paid,gift,guests??[],contact)});
 }
